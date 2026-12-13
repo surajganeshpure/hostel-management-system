@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Rudra Boys Hostel</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'hostel/style.css' %}">
+</head>
+
+<body class="dashboard-body">
+
+    <!-- Admin Floating Navigation -->
+
+    <div class="admin-floating-menu">
+
+        <a href="{% url 'dashboard' %}" title="Dashboard">🏠</a>
+
+        <a href="/admin/hostel/student/" title="Student List">👨‍🎓</a>
+
+        <a href="/admin/hostel/student/add/" title="Add Student">➕</a>
+
+        <a href="/" title="View Website">🌐</a>
+
+    </div>
+
+    <header class="dashboard-header">
+        <div>
+            <h1>RUDRA BOYS HOSTEL</h1>
+            <p>Hostel Management System</p>
+        </div>
+
+        <a href="{% url 'custom_logout' %}" class="logout-btn">Logout</a>
+    </header>
+
+    <main class="dashboard-main">
+
+        <div class="dashboard-title">
+            <div>
+                <h2>Admin Dashboard</h2>
+                <p>Welcome to your hostel management panel.</p>
+            </div>
+        </div>
+
+        <!-- Success Messages -->
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="success-message">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Dashboard Cards -->
+
+        <section class="dashboard-container">
+
+            <div class="dashboard-card total-beds">
+                <div class="card-icon">🛏️</div>
+                <h3>Total Beds</h3>
+                <p>{{ total_beds }}</p>
+            </div>
+
+            <div class="dashboard-card total-students">
+                <div class="card-icon">👨‍🎓</div>
+                <h3>Total Students</h3>
+                <p>{{ total_students }}</p>
+            </div>
+
+            <div class="dashboard-card available-beds">
+                <div class="card-icon">🏠</div>
+                <h3>Available Beds</h3>
+                <p>{{ available_beds }}</p>
+            </div>
+
+            <div class="dashboard-card total-deposit">
+                <div class="card-icon">💰</div>
+                <h3>Total Deposit</h3>
+                <p>₹ {{ total_deposit }}</p>
+            </div>
+
+        </section>
+
+        <!-- Quick Links -->
+
+        <section class="dashboard-actions">
+
+            <h2>Quick Actions</h2>
+
+            <div class="action-buttons">
+
+                <a href="/admin/hostel/student/" class="action-btn">
+                    Manage Students
+                </a>
+
+                <a href="/" class="action-btn secondary-btn">
+                    View Website
+                </a>
+
+                <a href="{% url 'deleted_students' %}" class="action-btn">
+                    🗑️ Deleted Students
+                </a>
+
+                <a href="{% url 'download_students_excel' %}" class="action-btn">
+                    📥 Download Excel
+                </a>
+
+                <a href="{% url 'download_students_pdf' %}" class="action-btn">
+                    📄 Download PDF
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- Approved Students -->
+
+        <section class="students-section">
+
+            <h2>Approved Students</h2>
+
+            <p class="section-description">
+                List of all currently approved hostel students.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="students-table">
+
+                    <thead>
+                        <tr>
+                            <th>Bed No.</th>
+                            <th>Student Name</th>
+                            <th>Mobile Number</th>
+                            <th>Course</th>
+                            <th>Deposit</th>
+                            <th>Admission Date</th>
+                            <th>Student Photo</th>
+                            <th>Aadhaar Card</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for student in students %}
+
+                        <tr>
+
+                            <td>{{ student.bed_number }}</td>
+
+                            <td>{{ student.full_name }}</td>
+
+                            <td>{{ student.mobile_number }}</td>
+
+                            <td>{{ student.course }}</td>
+
+                            <td>₹ {{ student.deposit }}</td>
+
+                            <td>{{ student.admission_date }}</td>
+
+                            <!-- Student Photo -->
+
+                            <td>
+                                {% if student.student_photo %}
+                                <a href="{% url 'view_student_document' student.id 'student' %}"
+                                   target="_blank"
+                                   class="edit-btn">
+                                    View Photo
+                                </a>
+                                {% else %}
+                                Not Uploaded
+                                {% endif %}
+                            </td>
+
+                            <!-- Aadhaar Card Photo -->
+
+                            <td>
+                                {% if student.aadhaar_photo %}
+                                <a href="{% url 'view_student_document' student.id 'aadhaar' %}"
+                                   target="_blank"
+                                   class="edit-btn">
+                                    View Aadhaar
+                                </a>
+                                {% else %}
+                                Not Uploaded
+                                {% endif %}
+                            </td>
+
+                            <!-- Action Buttons -->
+
+                            <td class="student-actions">
+
+                                <a href="{% url 'admin:hostel_student_change' student.id %}"
+                                   class="edit-btn">
+                                    Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'delete_student' student.id %}"
+                                      onsubmit="return confirm('Are you sure you want to delete this student?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="delete-btn">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="9">
+                                No approved students found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Success Message Auto Hide -->
+
+    <script>
+        setTimeout(function () {
+
+            const messages = document.querySelectorAll('.success-message');
+
+            messages.forEach(function (message) {
+
+                message.style.transition = "opacity 0.5s ease";
+                message.style.opacity = "0";
+
+                setTimeout(function () {
+                    message.remove();
+                }, 500);
+
+            });
+
+        }, 5000);
+    </script>
+
+</body>
+</html>

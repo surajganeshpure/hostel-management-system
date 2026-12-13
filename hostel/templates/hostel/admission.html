@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Admission</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'hostel/style.css' %}">
+</head>
+
+<body>
+
+    <header>
+        <h1>RUDRA BOYS HOSTEL</h1>
+        <p>Student Admission Form</p>
+    </header>
+
+    <div class="admission-container">
+
+        <h2>Admission Form</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label>{{ field.label }}</label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <p class="error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit" class="submit-btn">
+                Submit Admission
+            </button>
+
+        </form>
+
+        <a href="/" class="back-btn">Back to Home</a>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const mobileFields = [
+                "mobile_number",
+                "parents_mobile",
+                "friend_mobile"
+            ];
+
+            mobileFields.forEach(function (fieldName) {
+
+                const input = document.querySelector(
+                    `[name="${fieldName}"]`
+                );
+
+                if (input) {
+                    input.setAttribute("maxlength", "10");
+                    input.setAttribute("minlength", "10");
+                    input.setAttribute("inputmode", "numeric");
+
+                    input.addEventListener("input", function () {
+                        this.value = this.value
+                            .replace(/[^0-9]/g, '')
+                            .slice(0, 10);
+                    });
+                }
+            });
+
+            const aadhaar = document.querySelector(
+                '[name="aadhaar_number"]'
+            );
+
+            if (aadhaar) {
+                aadhaar.setAttribute("maxlength", "12");
+                aadhaar.setAttribute("minlength", "12");
+                aadhaar.setAttribute("inputmode", "numeric");
+
+                aadhaar.addEventListener("input", function () {
+                    this.value = this.value
+                        .replace(/[^0-9]/g, '')
+                        .slice(0, 12);
+                });
+            }
+
+            const bed = document.querySelector(
+                '[name="bed_number"]'
+            );
+
+            if (bed) {
+                bed.setAttribute("min", "1");
+                bed.setAttribute("max", "22");
+
+                bed.addEventListener("input", function () {
+                    if (this.value.length > 2) {
+                        this.value = this.value.slice(0, 2);
+                    }
+                });
+            }
+
+        });
+    </script>
+
+</body>
+</html>

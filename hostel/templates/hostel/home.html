@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Rudra Boys Hostel</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'hostel/style.css' %}">
+</head>
+<script>
+    setTimeout(function () {
+        const message = document.querySelector('.success-message');
+
+        if (message) {
+            message.style.transition = "opacity 0.5s ease";
+            message.style.opacity = "0";
+
+            setTimeout(function () {
+                message.remove();
+            }, 500);
+        }
+    }, 5000);
+</script>
+
+<body>
+
+    <header>
+        <h1>RUDRA BOYS HOSTEL</h1>
+        <p>Your Home Away From Home</p>
+    </header>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="success-message">
+        <strong>✓ Success!</strong>
+        <p>{{ message }}</p>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <section class="hero">
+
+        <h2>Welcome to Rudra Boys Hostel</h2>
+
+        <p>A Safe and Comfortable Place for Students</p>
+
+        <a href="/admission/" class="btn">
+            Apply For Admission
+        </a>
+
+    </section>
+
+    <section class="rules">
+
+        <h2>Hostel Rules & Instructions</h2>
+
+        <ol>
+            <li>Students must maintain cleanliness.</li>
+            <li>Students must follow hostel timings.</li>
+            <li>Respect all hostel members.</li>
+            <li>Keep your room clean.</li>
+            <li>Damage to hostel property is prohibited.</li>
+            <li>Follow all instructions given by the Admin.</li>
+        </ol>
+
+    </section>
+
+    <footer>
+        <p>© 2026 Rudra Boys Hostel. All Rights Reserved.</p>
+    </footer>
+
+</body>
+
+</html>
