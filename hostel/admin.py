@@ -2,11 +2,41 @@ from django.http import HttpResponseRedirect
 from django.contrib import admin
 from django.utils.html import format_html
 from django.urls import reverse
+from django import forms
 from .models import Student
+
+
+class StudentAdminForm(forms.ModelForm):
+
+    class Meta:
+        model = Student
+        fields = '__all__'
+
+        widgets = {
+            'mobile_number': forms.TextInput(attrs={
+                'maxlength': '10',
+                'minlength': '10',
+                'inputmode': 'numeric',
+            }),
+
+            'parents_mobile': forms.TextInput(attrs={
+                'maxlength': '10',
+                'minlength': '10',
+                'inputmode': 'numeric',
+            }),
+
+            'friend_mobile': forms.TextInput(attrs={
+                'maxlength': '10',
+                'minlength': '10',
+                'inputmode': 'numeric',
+            }),
+        }
 
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
+
+    form = StudentAdminForm
 
     list_display = (
         'full_name',
