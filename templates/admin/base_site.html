@@ -4,6 +4,17 @@
 {{ block.super }}
 
 <style>
+    #header #site-name {
+        width: 100%;
+        text-align: center;
+    }
+
+    #header #site-name a {
+        display: block;
+        text-align: center;
+        line-height: 1.5;
+    }
+
     .admin-floating-menu {
         position: fixed;
         right: 20px;
@@ -25,7 +36,7 @@
         border-radius: 50%;
         text-decoration: none;
         font-size: 22px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         transition: 0.3s;
     }
 
@@ -33,7 +44,28 @@
         background: #2563eb;
         transform: scale(1.1);
     }
+
+    /* Admin Login Heading */
+    body.login #header #site-name {
+        font-size: 25px;
+        font-weight: bold;
+    }
+
+    body.login #header #site-name a {
+        color: white;
+    }
 </style>
+
+{% endblock %}
+
+{% block branding %}
+
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        Rudra Boys Hostel <br>
+        Admin Login
+    </a>
+</h1>
 {% endblock %}
 
 {% block nav-global %}
@@ -41,28 +73,35 @@
 
 <div class="admin-floating-menu">
     <a href="{% url 'dashboard' %}" title="Dashboard">🏠</a>
+
     <a href="/admin/hostel/student/" title="Student List">👨‍🎓</a>
+
     <a href="/admin/hostel/student/add/" title="Add Student">➕</a>
+
     <a href="/" title="View Website">🌐</a>
+
 </div>
+
 {% endblock %}
 
 {% block userlinks %}
 
-    {% if site_url %}
-        <a href="{{ site_url }}">View site</a> /
-    {% endif %}
+{% if site_url %}
+<a href="{{ site_url }}">View site</a> /
+{% endif %}
 
-    {% if user.is_active and user.is_staff %}
-        {% url 'admin:password_change' as password_change_url %}
-        {% if password_change_url %}
-            <a href="{{ password_change_url }}">Change password</a> /
-        {% endif %}
-    {% endif %}
+{% if user.is_active and user.is_staff %}
+{% url 'admin:password_change' as password_change_url %}
 
-    <form id="logout-form" method="post" action="{% url 'custom_logout' %}">
-        {% csrf_token %}
-        <button type="submit">Log out</button>
-    </form>
+{% if password_change_url %}
+<a href="{{ password_change_url }}">Change password</a> /
+{% endif %}
+
+{% endif %}
+
+<form id="logout-form" method="post" action="{% url 'custom_logout' %}">
+    {% csrf_token %}
+    <button type="submit">Log out</button>
+</form>
 
 {% endblock %}
