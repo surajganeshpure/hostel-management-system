@@ -156,3 +156,23 @@ LinkedIn: https://www.linkedin.com/in/surajganeshpure/
 ## 📄 License
 
 This project is developed for learning and portfolio purposes.
+
+## 📸 Project Screenshots
+
+### 1. Home Page
+![Home Page](screenshots/01-home.png)
+
+### 2. Student Admission Form
+![Admission Form](screenshots/02-admission.png)
+
+### 3. Admin Login
+![Admin Login](screenshots/03-admin-login.png)
+
+### 4. Admin Dashboard
+![Dashboard](screenshots/04-dashboard.png)
+
+### 5. Student List
+![Student List](screenshots/05-student-list.png)
+
+### 6. Deleted Students
+![Deleted Students](screenshots/06-deleted-students.png)
