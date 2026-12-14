@@ -9,6 +9,27 @@
 
     {% load static %}
     <link rel="stylesheet" href="{% static 'hostel/style.css' %}">
+
+    <style>
+        header {
+            position: relative;
+        }
+
+        .admin-login-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .admin-login-btn {
+                position: static;
+                display: inline-block;
+                margin-top: 10px;
+            }
+        }
+    </style>
 </head>
 
 <script>
@@ -29,8 +50,14 @@
 <body>
 
     <header>
+
+        <a href="/admin/login/" class="btn admin-login-btn">
+            Admin Login
+        </a>
+
         <h1>RUDRA BOYS HOSTEL</h1>
         <p>Your Home Away From Home</p>
+
     </header>
 
     {% if messages %}
@@ -50,12 +77,6 @@
 
         <a href="/admission/" class="btn">
             Apply For Admission
-        </a>
-
-        <br><br>
-
-        <a href="/admin/login/" class="btn">
-            Admin Login
         </a>
 
     </section>
