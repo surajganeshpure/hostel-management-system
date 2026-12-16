@@ -1,14 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
 venv/
 env/
-__pycache__/
-*.pyc
 
+# Django
 db.sqlite3
+db.sqlite3-journal
+staticfiles/
+
+# Environment variables
+.env
+.env.*
+
+# Private files
 media/
 private_media/
 
-.env
+# Editor
 .vscode/
 .DS_Store
 Thumbs.db
-staticfiles/
+
+# Other
+*.log
