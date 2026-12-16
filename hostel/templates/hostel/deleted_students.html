@@ -14,102 +14,83 @@
 <body class="dashboard-body">
 
     <header class="dashboard-header">
+
         <div>
             <h1>RUDRA BOYS HOSTEL</h1>
-            <p>Hostel Management System</p>
+            <p>Deleted Students | Portfolio Demo</p>
         </div>
 
-        <a href="/admin/logout/" class="logout-btn">Logout</a>
+        <a href="{% url 'dashboard' %}" class="logout-btn">
+            Back to Dashboard
+        </a>
+
     </header>
 
     <main class="dashboard-main">
 
-        <div class="dashboard-title">
-            <div>
-                <h2>Deleted Students</h2>
-                <p>Records of students deleted by admin.</p>
-            </div>
+        <h2>Deleted Students List</h2>
+
+        <p class="section-description">
+            This page displays sample deleted student records.
+        </p>
+
+        <div class="success-message">
+            <strong>Portfolio Demo Mode</strong>
+            <p>
+                These are fictional sample records.
+                Restore functionality is disabled in this demo.
+            </p>
         </div>
 
-        <section class="students-section">
+        <div class="table-wrapper">
 
-            <div class="table-wrapper">
+            <table class="students-table">
 
-                <table class="students-table">
+                <thead>
+                    <tr>
+                        <th>Bed No.</th>
+                        <th>Student Name</th>
+                        <th>Mobile Number</th>
+                        <th>Course</th>
+                        <th>Deposit</th>
+                        <th>Admission Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-                    <thead>
-                        <tr>
-                            <th>Student Name</th>
-                            <th>Mobile Number</th>
-                            <th>Course</th>
-                            <th>Bed Number</th>
-                            <th>Deposit</th>
-                            <th>Admission Date</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
+                <tbody>
 
-                    <tbody>
+                    {% for student in students %}
 
-                        {% for student in students %}
+                    <tr>
+                        <td>{{ student.bed_number }}</td>
+                        <td>{{ student.full_name }}</td>
+                        <td>{{ student.mobile_number }}</td>
+                        <td>{{ student.course }}</td>
+                        <td>₹ {{ student.deposit }}</td>
+                        <td>{{ student.admission_date }}</td>
 
-                        <tr>
-                            <td>{{ student.full_name }}</td>
+                        <td>
+                            <span class="edit-btn">Demo Record</span>
+                        </td>
+                    </tr>
 
-                            <td>{{ student.mobile_number }}</td>
+                    {% empty %}
 
-                            <td>{{ student.course }}</td>
+                    <tr>
+                        <td colspan="7">No deleted demo students found.</td>
+                    </tr>
 
-                            <td>{{ student.bed_number }}</td>
+                    {% endfor %}
 
-                            <td>₹ {{ student.deposit }}</td>
+                </tbody>
 
-                            <td>{{ student.admission_date }}</td>
-
-                            <td>
-
-                                <form method="POST"
-                                      action="{% url 'restore_student' student.id %}"
-                                      onsubmit="return confirm('Are you sure you want to restore this student?');">
-
-                                    {% csrf_token %}
-
-                                    <button type="submit" class="restore-btn">
-                                        ♻️ Restore
-                                    </button>
-
-                                </form>
-
-                            </td>
-                        </tr>
-
-                        {% empty %}
-
-                        <tr>
-                            <td colspan="7">
-                                No deleted students found.
-                            </td>
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
-
-        <div class="action-buttons">
-
-            <a href="{% url 'dashboard' %}" class="action-btn">
-                🏠 Back to Dashboard
-            </a>
+            </table>
 
         </div>
 
     </main>
 
 </body>
+
 </html>

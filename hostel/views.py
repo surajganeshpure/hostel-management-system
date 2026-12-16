@@ -1,72 +1,195 @@
-from django.contrib.auth import logout
-from django.http import FileResponse, Http404
-from django.shortcuts import get_object_or_404
+from django.shortcuts import render, redirect
+from django.http import HttpResponse, Http404
+from django.contrib import messages
+
+from openpyxl import Workbook
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
+
 from io import BytesIO
-from django.http import HttpResponse
-from openpyxl import Workbook
-from django.contrib.admin.views.decorators import staff_member_required
-from django.db.models import Sum
-from django.contrib import messages
-from django.shortcuts import render, redirect
 
-from .models import Student
-from .forms import StudentAdmissionForm
 
+# =====================================
+# DEMO STUDENTS - APPROVED STUDENTS
+# =====================================
+
+DEMO_STUDENTS = [
+    {
+        'id': 1, 'full_name': 'Rahul Sharma',
+        'mobile_number': '9876543210',
+        'course': 'B.Sc Computer Science',
+        'bed_number': 1, 'deposit': 5000,
+        'admission_date': '10-06-2026',
+        'status': 'Approved',
+        'student_photo': None, 'aadhaar_photo': None,
+    },
+    {
+        'id': 2, 'full_name': 'Amit Patil',
+        'mobile_number': '9876501234',
+        'course': 'BCA',
+        'bed_number': 2, 'deposit': 6000,
+        'admission_date': '15-06-2026',
+        'status': 'Approved',
+        'student_photo': None, 'aadhaar_photo': None,
+    },
+    {
+        'id': 3, 'full_name': 'Rohit Verma',
+        'mobile_number': '9876512345',
+        'course': 'B.Tech',
+        'bed_number': 3, 'deposit': 5500,
+        'admission_date': '20-06-2026',
+        'status': 'Approved',
+        'student_photo': None, 'aadhaar_photo': None,
+    },
+    {
+        'id': 4, 'full_name': 'Karan Singh',
+        'mobile_number': '9876523456',
+        'course': 'B.Com',
+        'bed_number': 4, 'deposit': 4500,
+        'admission_date': '22-06-2026',
+        'status': 'Approved',
+        'student_photo': None, 'aadhaar_photo': None,
+    },
+    {
+        'id': 5, 'full_name': 'Sagar Deshmukh',
+        'mobile_number': '9876534567',
+        'course': 'BCA',
+        'bed_number': 5, 'deposit': 5500,
+        'admission_date': '25-06-2026',
+        'status': 'Approved',
+        'student_photo': None, 'aadhaar_photo': None,
+    },
+    {
+        'id': 6, 'full_name': 'Vikas Jadhav',
+        'mobile_number': '9876545678',
+        'course': 'MCA',
+        'bed_number': 6, 'deposit': 6000,
+        'admission_date': '01-07-2026',
+        'status': 'Approved',
+        'student_photo': None, 'aadhaar_photo': None,
+    },
+    {
+        'id': 7, 'full_name': 'Akash More',
+        'mobile_number': '9876556789',
+        'course': 'B.Sc IT',
+        'bed_number': 7, 'deposit': 5000,
+        'admission_date': '05-07-2026',
+        'status': 'Approved',
+        'student_photo': None, 'aadhaar_photo': None,
+    },
+    {
+        'id': 8, 'full_name': 'Nikhil Pawar',
+        'mobile_number': '9876567890',
+        'course': 'B.Tech',
+        'bed_number': 8, 'deposit': 6500,
+        'admission_date': '10-07-2026',
+        'status': 'Approved',
+        'student_photo': None, 'aadhaar_photo': None,
+    },
+    {
+        'id': 9, 'full_name': 'Pratik Shinde',
+        'mobile_number': '9876578901',
+        'course': 'BCA',
+        'bed_number': 9, 'deposit': 5000,
+        'admission_date': '15-07-2026',
+        'status': 'Approved',
+        'student_photo': None, 'aadhaar_photo': None,
+    },
+    {
+        'id': 10, 'full_name': 'Omkar Kulkarni',
+        'mobile_number': '9876589012',
+        'course': 'B.Sc Computer Science',
+        'bed_number': 10, 'deposit': 6000,
+        'admission_date': '20-07-2026',
+        'status': 'Approved',
+        'student_photo': None, 'aadhaar_photo': None,
+    },
+]
+
+
+# =====================================
+# DEMO DELETED STUDENTS
+# =====================================
+
+DELETED_DEMO_STUDENTS = [
+    {
+        'id': 11,
+        'full_name': 'Manish Gupta',
+        'mobile_number': '9876590123',
+        'course': 'BCA',
+        'bed_number': 11,
+        'deposit': 5000,
+        'admission_date': '25-07-2026',
+    },
+    {
+        'id': 12,
+        'full_name': 'Deepak Yadav',
+        'mobile_number': '9876591234',
+        'course': 'B.Com',
+        'bed_number': 12,
+        'deposit': 4500,
+        'admission_date': '28-07-2026',
+    },
+]
+
+
+# =====================================
+# HOME PAGE
+# =====================================
 
 def home(request):
     return render(request, 'hostel/home.html')
 
 
+# =====================================
+# ADMISSION PAGE - DEMO ONLY
+# =====================================
+
 def admission(request):
 
     if request.method == 'POST':
-        form = StudentAdmissionForm(request.POST, request.FILES)
+        messages.info(
+            request,
+            'This is a portfolio demo. Admission data is not saved.'
+        )
+        return redirect('admission')
 
-        if form.is_valid():
-            form.save()
+    from .forms import StudentAdmissionForm
 
-            messages.success(
-                request,
-                "Your admission application has been submitted successfully! Our admin team will review your application. Thank you for choosing Rudra Boys Hostel."
-            )
-
-            return redirect('home')
-
-    else:
-        form = StudentAdmissionForm()
+    form = StudentAdmissionForm()
 
     return render(
         request,
         'hostel/admission.html',
         {'form': form}
     )
-@staff_member_required(login_url='/admin/login/')
+
+
+# =====================================
+# ADMIN DASHBOARD - DEMO MODE
+# =====================================
+
 def dashboard(request):
 
     total_beds = 22
 
-    approved_students = Student.objects.filter(
-        status='Approved',
-        is_deleted=False
-    ).order_by('bed_number')
+    students = DEMO_STUDENTS
 
-    total_students = approved_students.count()
+    total_students = len(students)
 
     available_beds = total_beds - total_students
 
-    total_deposit = approved_students.aggregate(
-        total=Sum('deposit')
-    )['total'] or 0
+    total_deposit = sum(
+        student['deposit'] for student in students
+    )
 
     context = {
         'total_beds': total_beds,
         'total_students': total_students,
         'available_beds': available_beds,
         'total_deposit': total_deposit,
-        'students': approved_students,
+        'students': students,
     }
 
     return render(
@@ -75,35 +198,29 @@ def dashboard(request):
         context
     )
 
-@staff_member_required(login_url='/admin/login/')
+
+# =====================================
+# DELETE STUDENT - DEMO ONLY
+# =====================================
+
 def delete_student(request, student_id):
 
-    if request.method == 'POST':
-
-        student = Student.objects.get(
-            id=student_id,
-            is_deleted=False
-        )
-
-        student.is_deleted = True
-        student.save()
-
-        messages.success(
-            request,
-            f'{student.full_name} has been deleted successfully.'
-        )
+    messages.info(
+        request,
+        'Delete action is disabled in Portfolio Demo Mode.'
+    )
 
     return redirect('dashboard')
 
-@staff_member_required(login_url='/admin/login/')
+
+# =====================================
+# DELETED STUDENTS
+# =====================================
+
 def deleted_students(request):
 
-    students = Student.objects.filter(
-        is_deleted=True
-    ).order_by('-id')
-
     context = {
-        'students': students
+        'students': DELETED_DEMO_STUDENTS
     }
 
     return render(
@@ -111,85 +228,75 @@ def deleted_students(request):
         'hostel/deleted_students.html',
         context
     )
-@staff_member_required(login_url='/admin/login/')
+
+
+# =====================================
+# RESTORE STUDENT - DEMO ONLY
+# =====================================
+
 def restore_student(request, student_id):
 
-    if request.method == 'POST':
-
-        student = Student.objects.get(
-            id=student_id,
-            is_deleted=True
-        )
-
-        student.is_deleted = False
-        student.save()
-
-        messages.success(
-            request,
-            f'{student.full_name} has been restored successfully.'
-        )
+    messages.info(
+        request,
+        'Restore action is disabled in Portfolio Demo Mode.'
+    )
 
     return redirect('deleted_students')
 
-@staff_member_required(login_url='/admin/login/')
+
+# =====================================
+# EXCEL DOWNLOAD
+# =====================================
+
 def download_students_excel(request):
 
-    students = Student.objects.all().order_by('id')
-
     workbook = Workbook()
-    sheet = workbook.active
-    sheet.title = "Student Records"
 
-    # Excel Header
+    sheet = workbook.active
+    sheet.title = "Demo Student Records"
+
     headers = [
         'Student Name',
         'Mobile Number',
-        'Parents Mobile',
-        'Friend Mobile',
-        'Address',
         'Course',
-        'Admission Date',
-        'Deposit',
         'Bed Number',
-        'Status',
-        'Deleted'
+        'Deposit',
+        'Admission Date',
+        'Status'
     ]
 
     sheet.append(headers)
 
-    # Student Records
-    for student in students:
+    for student in DEMO_STUDENTS:
 
         sheet.append([
-            student.full_name,
-            student.mobile_number,
-            student.parents_mobile,
-            student.friend_mobile,
-            student.address,
-            student.course,
-            student.admission_date.strftime('%d-%m-%Y'),
-            float(student.deposit),
-            student.bed_number,
-            student.status,
-            'Yes' if student.is_deleted else 'No'
+            student['full_name'],
+            student['mobile_number'],
+            student['course'],
+            student['bed_number'],
+            student['deposit'],
+            student['admission_date'],
+            student['status']
         ])
 
-    # Download Response
     response = HttpResponse(
         content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     )
 
-    response['Content-Disposition'] = 'attachment; filename="Rudra_Hostel_Students.xlsx"'
+    response['Content-Disposition'] = (
+        'attachment; filename="Hostel_Demo_Students.xlsx"'
+    )
 
     workbook.save(response)
 
     return response
 
 
-@staff_member_required(login_url='/admin/login/')
-def download_students_pdf(request):
+# =====================================
+# PDF DOWNLOAD
+# =====================================
 
-    students = Student.objects.all().order_by('id')
+def download_students_pdf(request):
 
     buffer = BytesIO()
 
@@ -199,28 +306,27 @@ def download_students_pdf(request):
     )
 
     data = [[
-    'Sr. No.',
-    'Name',
-    'Mobile',
-    'Course',
-    'Bed',
-    'Deposit',
-    'Date',
-    'Status',
-    'Deleted'
-]]
+        'Sr. No.',
+        'Name',
+        'Mobile',
+        'Course',
+        'Bed',
+        'Deposit',
+        'Date',
+        'Status'
+    ]]
 
-    for index, student in enumerate(students, start=1):
+    for index, student in enumerate(DEMO_STUDENTS, start=1):
+
         data.append([
             index,
-            student.full_name,
-            student.mobile_number,
-            student.course, 
-            student.bed_number or '-',
-            str(student.deposit),
-            student.admission_date.strftime('%d-%m-%Y'),
-            student.status or '-',
-            'Yes' if student.is_deleted else 'No'
+            student['full_name'],
+            student['mobile_number'],
+            student['course'],
+            student['bed_number'],
+            str(student['deposit']),
+            student['admission_date'],
+            student['status']
         ])
 
     table = Table(data, repeatRows=1)
@@ -243,44 +349,25 @@ def download_students_pdf(request):
     )
 
     response['Content-Disposition'] = (
-        'attachment; filename="Rudra_Hostel_Students.pdf"'
+        'attachment; filename="Hostel_Demo_Students.pdf"'
     )
 
     return response
 
 
-@staff_member_required(login_url='/admin/login/')
+# =====================================
+# STUDENT DOCUMENT - DEMO MODE
+# =====================================
+
 def view_student_document(request, student_id, document_type):
 
-    student = get_object_or_404(
-        Student,
-        id=student_id
-    )
+    raise Http404("Documents are not available in Portfolio Demo Mode.")
 
-    if document_type == 'student':
-        document = student.student_photo
 
-    elif document_type == 'aadhaar':
-        document = student.aadhaar_photo
-
-    else:
-        raise Http404("Document not found.")
-
-    if not document:
-        raise Http404("Document not available.")
-
-    try:
-        file = document.open('rb')
-    except (FileNotFoundError, OSError):
-        raise Http404("Document not available.")
-
-    return FileResponse(
-        file,
-        content_type='image/jpeg'
-    )
+# =====================================
+# LOGOUT
+# =====================================
 
 def custom_logout(request):
 
-    logout(request)
-
-    return redirect('/admin/login/')
+    return redirect('home')

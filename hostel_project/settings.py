@@ -145,3 +145,6 @@ MEDIA_ROOT = BASE_DIR / 'private_media'
 
 # Default Primary Key
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Database-Free Portfolio Demo Sessions
+SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
